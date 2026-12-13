@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipCheck Agent — Live Launch &amp; Security Auditor | Fetch.ai × Luxor Sandbox</title>
+  <meta name="description" content="Audit any public HTTPS launch URL inside an isolated Luxor Linux MicroVM in 5 seconds. Available as a Fetch.ai ASI:One specialist agent and zero-login web copilot." />
+  <meta property="og:title" content="ShipCheck Agent — Live Launch & Security Auditor" />
+  <meta property="og:description" content="Sub-second Luxor Linux Sandbox audits for HTTP, TTFB, security headers, mobile viewport, and zero-login-wall readiness." />
+  <meta property="og:image" content="https://shipcheck-agent.netlify.app/og-card.svg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='28' fill='%2304120d'%3ESC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">SC</div>
+      <div>
+        <div class="brand-title">ShipCheck Agent</div>
+        <div class="brand-sub">Live Launch &amp; Security Auditor · Isolated Luxor Linux MicroVM</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span id="healthBadge" class="pill pill-live"><span class="dot"></span> Checking Luxor VM Proxy...</span>
+      <span class="pill pill-purple">Fetch.ai · Luxor · Shelled AI</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero card">
+      <h1>Audit any live launch URL in an isolated Luxor Linux VM.</h1>
+      <p class="lead">
+        Built for builders shipping live demos. Paste any public HTTPS URL below — or hire
+        <strong><code>shipcheck-agent</code></strong> directly inside <strong>ASI:One</strong> — to boot a real
+        <strong>Luxor Agent Cloud MicroVM</strong>, inspect TTFB, TLS/security headers, mobile viewport, OpenGraph preview,
+        and zero-login-wall readiness, and get a 0–100 scorecard + top copy-paste fixes in ~5 seconds.
+      </p>
+
+      <form id="auditForm" class="audit-form" novalidate>
+        <label for="urlInput" class="sr-only">Public HTTPS URL to audit</label>
+        <input
+          id="urlInput"
+          type="url"
+          placeholder="https://your-app.netlify.app"
+          value="https://fitlens-ai-studio.netlify.app/"
+          required
+        />
+        <button id="auditBtn" type="submit" class="btn btn-primary">Run Luxor VM Audit</button>
+      </form>
+
+      <div class="quick-chips" aria-label="Quick example URLs">
+        <span>Try live:</span>
+        <button type="button" class="chip" data-url="https://fitlens-ai-studio.netlify.app/">fitlens-ai-studio.netlify.app</button>
+        <button type="button" class="chip" data-url="https://2389400626lh-ops.github.io/skypulse-arena/">skypulse-arena</button>
+        <button type="button" class="chip" data-url="https://2389400626lh-ops.github.io/rentsplit-agentic/">rentsplit-agentic</button>
+      </div>
+
+      <p id="statusMsg" class="status-msg" role="status" aria-live="polite">
+        Zero login required. Click <strong>Run Luxor VM Audit</strong> to spin up a fresh isolated Linux MicroVM.
+      </p>
+    </section>
+
+    <section id="resultSection" class="results-grid" hidden>
+      <!-- Score + Luxor Telemetry -->
+      <article class="card score-card">
+        <div class="score-ring-wrap">
+          <div id="scoreBig" class="score-big">--</div>
+          <div class="score-denom">/ 100</div>
+        </div>
+        <div id="gradeBadge" class="grade-badge">--</div>
+        <div id="auditedUrlText" class="audited-url">--</div>
+
+        <div class="vm-box">
+          <div class="vm-title">Luxor Agent Cloud Execution Proof</div>
+          <div class="vm-row"><span>Mode</span><strong id="vmMode">--</strong></div>
+          <div class="vm-row"><span>Sandbox ID</span><code id="vmId">--</code></div>
+          <div class="vm-row"><span>VM Boot</span><strong id="vmBoot">--</strong></div>
+          <div class="vm-row"><span>Probe Exec</span><strong id="vmExec">--</strong></div>
+          <div class="vm-row"><span>Target TTFB</span><strong id="vmTtfb">--</strong></div>
+        </div>
+      </article>
+
+      <!-- Checks + Top Fixes -->
+      <article class="card detail-card">
+        <div class="section-head">
+          <h2>Launch Readiness Checks</h2>
+          <button id="copyMarkdownBtn" type="button" class="btn btn-ghost">Copy Markdown Report</button>
+        </div>
+        <ul id="checksList" class="checks-list"></ul>
+
+        <h2 class="mt-lg">Top Copy-Paste Fixes</h2>
+        <ol id="fixesList" class="fixes-list"></ol>
+      </article>
+    </section>
+
+    <!-- Fetch.ai Agent Card -->
+    <section class="card agent-card">
+      <div class="agent-head">
+        <div>
+          <h2>Hire ShipCheck Inside Fetch.ai ASI:One</h2>
+          <p class="agent-sub">
+            Same real Luxor Sandbox engine, exposed over Fetch.ai <code>uAgents</code> Chat Protocol with immediate
+            <code>ChatAcknowledgement</code>, &lt;15s SLA guard, and Merry Shipmas HMAC-SHA256 telemetry.
+          </p>
+        </div>
+        <a
+          class="btn btn-secondary"
+          href="https://agentverse.ai/agents/details/agent1q2wnztyzke6durqdhxd890878aee4v869vd25cpltqavcuwp4lc55ewp5r9/profile"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Open Agentverse Profile ↗</a>
+      </div>
+      <div class="agent-meta">
+        <div><span>Agent Address</span><code>agent1q2wnztyzke6durqdhxd890878aee4v869vd25cpltqavcuwp4lc55ewp5r9</code></div>
+        <div><span>1-Line Example Prompt</span><code>Audit https://fitlens-ai-studio.netlify.app for launch readiness</code></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>ShipCheck Agent v1 · Merry Shipmas (Fetch.ai + Luxor Agent Cloud + Shelled AI)</span>
+    <span>No login wall · Server-side Luxor API key · SSRF-protected public URL audits</span>
+  </footer>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
