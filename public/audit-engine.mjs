@@ -74,22 +74,43 @@ export function scoreAuditProbe(probe) {
     fixes.push("Optimize initial server response time under 800 ms so judges don't see a blank screen.");
   }
 
-  // 4. 安全响应头 (15 分)
+  // 4. 安全响应头 (15 分) — 精确列出已配置与缺失的响应头名称（响应 @will 反馈）
   const hdrs = probe.headers || {};
-  const secCount = [
-    hdrs["strict-transport-security"],
-    hdrs["x-content-type-options"],
-    hdrs["content-security-policy"] || hdrs["x-frame-options"],
-  ].filter(Boolean).length;
+  const headerChecks = [
+    { name: "Strict-Transport-Security", present: Boolean(hdrs["strict-transport-security"]), value: 'max-age=31536000; includeSubDomains; preload' },
+    { name: "X-Content-Type-Options", present: Boolean(hdrs["x-content-type-options"]), value: "nosniff" },
+    { name: "CSP / X-Frame-Options", present: Boolean(hdrs["content-security-policy"] || hdrs["x-frame-options"]), key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  ];
+  const presentHeaders = headerChecks.filter((h) => h.present).map((h) => h.name);
+  const missingHeaders = headerChecks.filter((h) => !h.present);
+  const secCount = presentHeaders.length;
   score += secCount * 5;
+  const secDetail = missingHeaders.length === 0
+    ? `3/3 present (${presentHeaders.join(", ")})`
+    : `${secCount}/3 present · Missing: ${missingHeaders.map((h) => h.name).join(", ")}`;
   checks.push({
     id: "security",
     label: "Security Headers (HSTS / Nosniff / Frame)",
     pass: secCount >= 2,
-    detail: `${secCount}/3 present`,
+    detail: secDetail,
+    presentHeaders,
+    missingHeaders: missingHeaders.map((h) => h.name),
   });
-  if (secCount < 2) {
-    fixes.push("Add Strict-Transport-Security, X-Content-Type-Options: nosniff, and X-Frame-Options headers in netlify.toml or your edge proxy.");
+
+  const fixSnippets = [];
+  if (missingHeaders.length > 0) {
+    fixes.push(`Add missing security header(s): ${missingHeaders.map((h) => h.name).join(", ")}.`);
+    const tomlLines = [
+      "[[headers]]",
+      '  for = "/*"',
+      "  [headers.values]",
+      ...missingHeaders.map((h) => `    ${h.key || h.name} = "${h.value}"`),
+    ];
+    fixSnippets.push({
+      title: `netlify.toml — Add Missing Security Header${missingHeaders.length > 1 ? "s" : ""}`,
+      lang: "toml",
+      code: tomlLines.join("\n"),
+    });
   }
 
   // 5. 页面标题与移动端 Viewport (15 分)
@@ -107,19 +128,36 @@ export function scoreAuditProbe(probe) {
     fixes.push('Add <meta name="viewport" content="width=device-width, initial-scale=1.0" /> for mobile judges.');
   }
 
-  // 6. SEO / OpenGraph 分享卡片 (10 分)
+  // 6. SEO / OpenGraph 分享卡片 (10 分) — 缺失时附带可直接复制的 <head> 片段
   const hasDesc = Boolean(probe.hasDescription);
   const hasOg = Boolean(probe.hasOgTitle || probe.hasOgImage);
   if (hasDesc) score += 5;
   if (hasOg) score += 5;
+  const missingMeta = [];
+  if (!hasDesc) missingMeta.push("description");
+  if (!probe.hasOgTitle) missingMeta.push("og:title");
+  if (!probe.hasOgImage) missingMeta.push("og:image");
   checks.push({
     id: "og",
     label: "Description & OpenGraph Preview",
     pass: hasDesc && hasOg,
-    detail: `desc=${hasDesc ? "ok" : "missing"}, og=${hasOg ? "ok" : "missing"}`,
+    detail: missingMeta.length === 0 ? "All set (description, og:title, og:image)" : `Missing: ${missingMeta.join(", ")}`,
   });
-  if (!hasOg) {
-    fixes.push("Add og:title and og:image meta tags so your launch link renders a rich preview card on social & feedback boards.");
+  if (missingMeta.length > 0 || !hasViewport) {
+    if (!hasOg) {
+      fixes.push("Add og:title and og:image meta tags so your launch link renders a rich preview card on social & feedback boards.");
+    }
+    const safeTitle = (probe.title || "Your App Name").replace(/"/g, "&quot;");
+    const metaLines = [];
+    if (!hasViewport) metaLines.push('<meta name="viewport" content="width=device-width, initial-scale=1.0" />');
+    if (!hasDesc) metaLines.push(`<meta name="description" content="${safeTitle} — live public demo." />`);
+    if (!probe.hasOgTitle) metaLines.push(`<meta property="og:title" content="${safeTitle}" />`);
+    if (!probe.hasOgImage) metaLines.push('<meta property="og:image" content="https://your-domain.com/og-preview.png" />');
+    fixSnippets.push({
+      title: "index.html — Copy-Paste <head> Meta & OpenGraph Tags",
+      lang: "html",
+      code: metaLines.join("\n"),
+    });
   }
 
   // 7. 无登录墙检测 (5 分)
@@ -148,5 +186,6 @@ export function scoreAuditProbe(probe) {
     grade,
     checks,
     topFixes: fixes.slice(0, 3),
+    fixSnippets,
   };
 }

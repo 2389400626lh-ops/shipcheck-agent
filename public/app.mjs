@@ -15,6 +15,7 @@ const els = {
   vmTtfb: document.getElementById("vmTtfb"),
   checksList: document.getElementById("checksList"),
   fixesList: document.getElementById("fixesList"),
+  snippetsWrap: document.getElementById("snippetsWrap"),
   copyMarkdownBtn: document.getElementById("copyMarkdownBtn"),
 };
 
@@ -49,6 +50,42 @@ function renderReport(data) {
     const li = document.createElement("li");
     li.textContent = fix;
     els.fixesList.appendChild(li);
+  }
+
+  // 渲染一键复制的精准修复代码片段（响应 @will 反馈）
+  const snippets = data.fixSnippets || [];
+  els.snippetsWrap.innerHTML = "";
+  if (snippets.length === 0) {
+    els.snippetsWrap.hidden = true;
+  } else {
+    els.snippetsWrap.hidden = false;
+    for (const sn of snippets) {
+      const box = document.createElement("div");
+      box.className = "snippet-card";
+      const head = document.createElement("div");
+      head.className = "snippet-head";
+      const titleSpan = document.createElement("span");
+      titleSpan.textContent = sn.title;
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn btn-ghost";
+      copyBtn.textContent = "Copy Snippet";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(sn.code);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => (copyBtn.textContent = "Copy Snippet"), 1600);
+        } catch {
+          copyBtn.textContent = "Select & Copy";
+        }
+      });
+      head.append(titleSpan, copyBtn);
+      const pre = document.createElement("pre");
+      pre.className = "snippet-code";
+      pre.textContent = sn.code;
+      box.append(head, pre);
+      els.snippetsWrap.appendChild(box);
+    }
   }
 }
 

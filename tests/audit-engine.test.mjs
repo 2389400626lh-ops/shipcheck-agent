@@ -48,4 +48,8 @@ test("scoreAuditProbe flags login walls and missing security headers", () => {
   });
   assert.ok(res.score < 40);
   assert.equal(res.topFixes.length, 3);
+  const sec = res.checks.find((c) => c.id === "security");
+  assert.ok(sec.detail.includes("Missing:"));
+  assert.ok(res.fixSnippets.some((s) => s.lang === "toml" && s.code.includes("Strict-Transport-Security")));
+  assert.ok(res.fixSnippets.some((s) => s.lang === "html" && s.code.includes("og:title")));
 });
